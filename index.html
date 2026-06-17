@@ -1,0 +1,1340 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>高中生成長OS | Student Growth OS</title>
+  <style>
+    :root {
+      --bg: #f7f8f3;
+      --panel: #ffffff;
+      --ink: #17202a;
+      --muted: #5e6b73;
+      --line: #d9ded8;
+      --green: #1f7a5a;
+      --blue: #226a9b;
+      --gold: #ad741f;
+      --red: #b34b3f;
+      --teal: #0f766e;
+      --shadow: 0 12px 30px rgba(31, 48, 52, .10);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(31,122,90,.08) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(34,106,155,.07) 1px, transparent 1px),
+        var(--bg);
+      background-size: 42px 42px;
+    }
+
+    button, input { font: inherit; }
+
+    .app {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr) 340px;
+      min-height: 100vh;
+    }
+
+    .sidebar, .insight {
+      background: rgba(255, 255, 255, .88);
+      backdrop-filter: blur(14px);
+      border-color: var(--line);
+      border-style: solid;
+    }
+
+    .sidebar {
+      border-width: 0 1px 0 0;
+      padding: 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+
+    .brand {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .mark {
+      width: 46px;
+      height: 46px;
+      border: 1px solid #a6c7bb;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #eef7f2;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .brand p, .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .mode-line {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcf8;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .mode-line b { color: var(--green); }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav button {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 10px;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 30px 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav button:hover { background: #f0f5ef; }
+    .nav button.active {
+      background: #e6f3ec;
+      border-color: #a7d0bf;
+      color: #14533f;
+      font-weight: 700;
+    }
+
+    .glyph {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .nav small { color: var(--muted); font-weight: 600; }
+
+    main {
+      padding: 22px;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 38px);
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .topbar p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(88px, 1fr));
+      gap: 8px;
+      min-width: 310px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .metric strong {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .module-panel {
+      background: rgba(255, 255, 255, .92);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .module-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcf8;
+    }
+
+    .module-title h3 {
+      margin: 0;
+      font-size: 23px;
+      letter-spacing: 0;
+    }
+
+    .module-title p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .tag {
+      border: 1px solid #bcd0c5;
+      color: #1a5c47;
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 12px;
+      background: #eef7f2;
+      white-space: nowrap;
+    }
+
+    .module-body {
+      padding: 18px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: #21313a;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .choice, .task, .answer-choice {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 12px;
+      min-height: 54px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.35;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+
+    .choice:hover, .task:hover, .answer-choice:hover {
+      transform: translateY(-1px);
+      border-color: #9fc8b7;
+      background: #fbfefb;
+    }
+
+    .choice.active, .task.done, .answer-choice.selected {
+      border-color: #64aa8b;
+      background: #eaf6ef;
+      font-weight: 700;
+    }
+
+    .box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #9aaca5;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      color: #116144;
+      font-weight: 900;
+    }
+
+    .active .box, .done .box, .selected .box {
+      border-color: #18734f;
+      background: #18734f;
+      color: #fff;
+    }
+
+    .bi {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .bi small {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .speak-chip {
+      margin-left: auto;
+      min-width: 32px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid #b9c8c1;
+      background: #f8fbf7;
+      color: #14533f;
+      display: inline-grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .speak-chip:hover {
+      background: #e7f4ec;
+      border-color: #80b79f;
+    }
+
+    .story {
+      border-left: 5px solid var(--green);
+      background: #f2faf5;
+      padding: 14px;
+      border-radius: 0 8px 8px 0;
+      line-height: 1.75;
+    }
+
+    .story b { color: #14533f; }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 9px;
+      align-items: stretch;
+    }
+
+    .step {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 11px;
+      min-height: 54px;
+      display: grid;
+      align-content: center;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .tree {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .ladder {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 14px;
+    }
+
+    .ladder h4 { margin: 0 0 10px; }
+
+    .rungs {
+      display: grid;
+      gap: 8px;
+    }
+
+    .rung {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: #f6f8f5;
+      border: 1px solid #e1e6df;
+    }
+
+    .rung.complete {
+      background: #e8f5ed;
+      border-color: #9bcab6;
+    }
+
+    .scenario {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: #fff;
+    }
+
+    .scenario h4 { margin: 0 0 12px; }
+
+    .scenario-result {
+      margin-top: 10px;
+      color: #14613f;
+      font-weight: 800;
+      min-height: 24px;
+    }
+
+    .identity-declare {
+      display: grid;
+      gap: 10px;
+      border: 1px solid #ccd9de;
+      border-radius: var(--radius);
+      padding: 14px;
+      background: #f5fafb;
+    }
+
+    .identity-declare strong {
+      font-size: 21px;
+      color: var(--blue);
+    }
+
+    .insight {
+      border-width: 0 0 0 1px;
+      padding: 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .panel-title h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .hero-level {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .level-name {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: baseline;
+      margin-bottom: 9px;
+    }
+
+    .level-name strong { font-size: 20px; }
+
+    .bar {
+      height: 12px;
+      border-radius: 999px;
+      background: #edf0eb;
+      overflow: hidden;
+      border: 1px solid #d8ded5;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--blue), var(--gold));
+    }
+
+    .quote-tools {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .quote-tools input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 11px;
+      background: #fff;
+    }
+
+    .icon-btn, .plain-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      min-height: 40px;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+
+    .plain-btn.primary {
+      background: #1f7a5a;
+      border-color: #1f7a5a;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .quote-list {
+      display: grid;
+      gap: 8px;
+      max-height: 56vh;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .quote {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px;
+      line-height: 1.55;
+    }
+
+    .quote b {
+      display: block;
+      color: #1d4538;
+      margin-bottom: 3px;
+    }
+
+    .quote small {
+      color: var(--muted);
+      display: block;
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    .reset-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .life-formula {
+      display: grid;
+      gap: 8px;
+      max-width: 680px;
+    }
+
+    .formula-node {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #d9ded8;
+      background: #fff;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .final-line {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid #d8c69f;
+      background: #fffaf0;
+      line-height: 1.7;
+      font-weight: 800;
+      color: #6f4a11;
+    }
+
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 230px minmax(0, 1fr); }
+      .insight {
+        grid-column: 1 / -1;
+        height: auto;
+        position: static;
+        border-width: 1px 0 0;
+      }
+      .quote-list { max-height: 340px; }
+    }
+
+    @media (max-width: 760px) {
+      .app { display: block; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-width: 0 0 1px;
+      }
+      .nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .nav button { grid-template-columns: 30px 1fr; }
+      .nav small { display: none; }
+      main { padding: 14px; }
+      .topbar { grid-template-columns: 1fr; }
+      .scoreboard { min-width: 0; grid-template-columns: repeat(3, 1fr); }
+      .module-head { grid-template-columns: 1fr; }
+      .option-grid, .home-grid { grid-template-columns: 1fr; }
+      .insight { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 64 64" role="img">
+            <path d="M13 43c7-2 12-6 15-13 4 4 8 6 14 6 3 0 6-.5 9-2-3 11-10 18-22 19-6 .5-11-3-16-10Z" fill="#1f7a5a"/>
+            <path d="M18 28c4-10 11-16 22-17 3 8 1 15-5 20-6-1-11-2-17-3Z" fill="#226a9b"/>
+            <circle cx="42" cy="17" r="5" fill="#ad741f"/>
+          </svg>
+        </div>
+        <div>
+          <h1>高中生成長OS</h1>
+          <p>Student Growth OS</p>
+        </div>
+      </div>
+      <div class="mode-line">
+        <b>不是管手機，而是重建大腦。</b><br>
+        <small>Not controlling phones, but rebuilding the brain.</small><br>
+        從手機驅動，轉成成長驅動。<br>
+        <small>From phone-driven to growth-driven.</small>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="reset-row">
+        <button class="plain-btn" id="exportBtn" type="button">匯出紀錄<br><small>Export</small></button>
+        <button class="plain-btn" id="resetBtn" type="button">重置今日<br><small>Reset</small></button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h2 id="screenTitle">今天你想升級什麼？</h2>
+          <p id="screenSubtitle">讓學生重新愛上成長。選一個能力，完成一個小任務，讓手機多巴胺轉向成長多巴胺。</p>
+        </div>
+        <section class="scoreboard" aria-label="今日成長數據">
+          <div class="metric"><span>今日成就值<br>Daily Points</span><strong id="points">0</strong></div>
+          <div class="metric"><span>完成任務<br>Tasks Done</span><strong id="doneCount">0</strong></div>
+          <div class="metric"><span>成長能力<br>Growth Skills</span><strong id="abilityCount">0</strong></div>
+        </section>
+      </div>
+      <section class="module-panel" id="modulePanel"></section>
+    </main>
+
+    <aside class="insight">
+      <div class="panel-title">
+        <h3>英雄旅程<br><small>Hero Journey</small></h3>
+        <span class="tag" id="levelTag">Lv1</span>
+      </div>
+      <div class="hero-level">
+        <div class="level-name">
+          <strong id="levelName">生存者<br><small>Survivor</small></strong>
+          <small id="levelNeed">距下一級 5 分<br>5 points to next level</small>
+        </div>
+        <div class="bar"><span id="levelBar"></span></div>
+      </div>
+
+      <div class="panel-title">
+        <h3>100個成長金句<br><small>100 Growth Quotes</small></h3>
+        <span class="tag">雙語 + 發音<br>Bilingual + Audio</span>
+      </div>
+      <div class="quote-tools">
+        <input id="quoteSearch" type="search" placeholder="搜尋 Search：未來 / focus / identity..." />
+        <button class="icon-btn" id="randomQuote" type="button" title="隨機金句 Random quote">↻</button>
+      </div>
+      <div class="quote-list" id="quoteList"></div>
+    </aside>
+  </div>
+
+  <script>
+    const state = JSON.parse(localStorage.getItem("growth-os-state") || '{"done":{},"selected":{},"scenario":{},"points":0}');
+
+    const modules = [
+      { id: "home", icon: "OS", color: "#1f7a5a", title: "首頁", en: "Dashboard", ability: "自主啟動力",
+        subtitle: "今天你想升級什麼？選一個方向，讓今天有一個清楚的成長入口。",
+        type: "home",
+        choices: ["未來感","成就感","身份感","成長感","專注力","英文力","學習力","運動力","閱讀力","建模力"] },
+      { id: "future", icon: "F", color: "#226a9b", title: "未來感OS", en: "Future Vision", ability: "未來感",
+        subtitle: "把未來變清楚，大腦才知道今天為什麼要努力。",
+        type: "future",
+        choices: ["25歲想過什麼生活？","想住哪裡？","想開什麼車？","想成為什麼人？","想照顧誰？","想擁有什麼能力？","想去哪個國家？","想讀什麼科系？"] },
+      { id: "identity", icon: "I", color: "#ad741f", title: "身份OS", en: "Identity Builder", ability: "身份感",
+        subtitle: "先選身份，再讓行為跟上。你不是被成績定義，你正在建造自己。",
+        type: "identity",
+        choices: ["英文高手","學霸","醫學生","醫師","創業家","老師","AI高手","運動員","領導者","建模大師"] },
+      { id: "achievement", icon: "A", color: "#1f7a5a", title: "成就OS", en: "Achievement Loop", ability: "成就感",
+        subtitle: "完成很小，累積很大。每天一分，會把自我形象慢慢改寫。",
+        type: "tasks",
+        tasks: ["背20字","閱讀10分鐘","運動20分鐘","寫反思","學AI","複習功課"] },
+      { id: "tree", icon: "T", color: "#0f766e", title: "成長樹OS", en: "Growth Tree", ability: "成長感",
+        subtitle: "把成長變成看得見的階段，大腦會更願意持續。",
+        type: "tree" },
+      { id: "focus", icon: "P", color: "#b34b3f", title: "專注力OS", en: "Focus Builder", ability: "專注力",
+        subtitle: "不用一次變自律，先證明自己可以專注五分鐘。",
+        type: "tasks",
+        tasks: ["5分鐘專注","10分鐘專注","20分鐘專注","30分鐘專注","50分鐘專注"] },
+      { id: "model", icon: "M", color: "#226a9b", title: "建模OS", en: "Model Builder", ability: "建模力",
+        subtitle: "把情緒和失敗重新建模，從自責改成策略更新。",
+        type: "scenario",
+        scenarios: [
+          { q: "考不好代表？", answer: "策略失效", options: ["我很笨","我失敗","策略失效","沒希望"] },
+          { q: "焦慮代表？", answer: "預測不確定", options: ["弱點","疾病","預測不確定","沒能力"] },
+          { q: "拖延代表？", answer: "任務太模糊", options: ["人品不好","任務太模糊","永遠沒救","不適合學習"] },
+          { q: "羨慕別人代表？", answer: "我看見想成為的方向", options: ["我比較差","我看見想成為的方向","別人比較幸運","我應該放棄"] }
+        ] },
+      { id: "learning", icon: "L", color: "#1f7a5a", title: "學習OS", en: "Learning OS", ability: "學習力",
+        subtitle: "學習不是看過，是輸入、理解、輸出、回饋、修正、更新。",
+        type: "learning",
+        tasks: ["今天閱讀","今天輸出","今天教別人","今天反思"] },
+      { id: "community", icon: "C", color: "#ad741f", title: "社群OS", en: "Growth Community", ability: "社群感",
+        subtitle: "成長不是孤單硬撐，而是把進步分享給同伴。",
+        type: "tasks",
+        tasks: ["今天進步什麼？","今天學到什麼？","今天感謝什麼？","今天幫助誰？"] },
+      { id: "hero", icon: "H", color: "#b34b3f", title: "英雄旅程OS", en: "Hero Journey", ability: "成長動機",
+        subtitle: "每天升級一點，從生存者走向建模大師。",
+        type: "hero" },
+      { id: "life", icon: "∞", color: "#0f766e", title: "人生OS", en: "Life Operating System", ability: "終身成長力",
+        subtitle: "把未來、身份、成就、成長、社群與建模整合成內在驅動。",
+        type: "life" }
+    ];
+
+    const levels = ["生存者","學習者","持續者","自律者","建模者","預測者","創造者","影響者","領導者","建模大師"];
+    const levelEn = ["Survivor","Learner","Consistent Builder","Self-Disciplined One","Model Builder","Predictor","Creator","Influencer","Leader","Master Modeler"];
+
+    const I18N = {
+      "首頁": "Dashboard",
+      "自主啟動力": "Self-Starting Power",
+      "今天你想升級什麼？": "What do you want to upgrade today?",
+      "讓學生重新愛上成長。選一個能力，完成一個小任務，讓手機多巴胺轉向成長多巴胺。": "Help students love growth again. Choose one skill, finish one small task, and redirect phone dopamine toward growth dopamine.",
+      "今天你想升級什麼？選一個方向，讓今天有一個清楚的成長入口。": "What do you want to upgrade today? Choose a direction so today has a clear growth entry point.",
+      "未來感": "Future Vision",
+      "成就感": "Achievement",
+      "身份感": "Identity",
+      "成長感": "Growth",
+      "專注力": "Focus",
+      "英文力": "English Power",
+      "學習力": "Learning Power",
+      "運動力": "Athletic Power",
+      "閱讀力": "Reading Power",
+      "建模力": "Modeling Power",
+      "未來感OS": "Future Vision OS",
+      "把未來變清楚，大腦才知道今天為什麼要努力。": "Make the future clear so the brain knows why today's effort matters.",
+      "25歲想過什麼生活？": "What kind of life do I want at 25?",
+      "想住哪裡？": "Where do I want to live?",
+      "想開什麼車？": "What car do I want to drive?",
+      "想成為什麼人？": "What kind of person do I want to become?",
+      "想照顧誰？": "Who do I want to take care of?",
+      "想擁有什麼能力？": "What abilities do I want to have?",
+      "想去哪個國家？": "Which country do I want to visit?",
+      "想讀什麼科系？": "What major do I want to study?",
+      "身份OS": "Identity OS",
+      "先選身份，再讓行為跟上。你不是被成績定義，你正在建造自己。": "Choose an identity first, then let behavior follow. You are not defined by grades; you are building yourself.",
+      "英文高手": "English Expert",
+      "學霸": "Top Student",
+      "醫學生": "Medical Student",
+      "醫師": "Doctor",
+      "創業家": "Entrepreneur",
+      "老師": "Teacher",
+      "AI高手": "AI Expert",
+      "運動員": "Athlete",
+      "領導者": "Leader",
+      "建模大師": "Master Modeler",
+      "成就OS": "Achievement OS",
+      "完成很小，累積很大。每天一分，會把自我形象慢慢改寫。": "Completion can be small, but accumulation is huge. One point a day slowly rewrites self-image.",
+      "背20字": "Memorize 20 words",
+      "閱讀10分鐘": "Read for 10 minutes",
+      "運動20分鐘": "Exercise for 20 minutes",
+      "寫反思": "Write a reflection",
+      "學AI": "Learn AI",
+      "複習功課": "Review schoolwork",
+      "成長樹OS": "Growth Tree OS",
+      "把成長變成看得見的階段，大腦會更願意持續。": "Turn growth into visible stages so the brain is more willing to continue.",
+      "專注力OS": "Focus OS",
+      "不用一次變自律，先證明自己可以專注五分鐘。": "You do not need to become disciplined all at once. First prove you can focus for five minutes.",
+      "5分鐘專注": "5 minutes of focus",
+      "10分鐘專注": "10 minutes of focus",
+      "20分鐘專注": "20 minutes of focus",
+      "30分鐘專注": "30 minutes of focus",
+      "50分鐘專注": "50 minutes of focus",
+      "建模OS": "Model Builder OS",
+      "把情緒和失敗重新建模，從自責改成策略更新。": "Remodel emotions and failure, moving from self-blame to strategy updates.",
+      "考不好代表？": "What does a bad test score mean?",
+      "我很笨": "I am stupid",
+      "我失敗": "I failed",
+      "策略失效": "The strategy failed",
+      "沒希望": "There is no hope",
+      "焦慮代表？": "What does anxiety mean?",
+      "弱點": "Weakness",
+      "疾病": "Disease",
+      "預測不確定": "Prediction uncertainty",
+      "沒能力": "No ability",
+      "拖延代表？": "What does procrastination mean?",
+      "人品不好": "Bad character",
+      "任務太模糊": "The task is too vague",
+      "永遠沒救": "There is no saving me",
+      "不適合學習": "Not suited for learning",
+      "羨慕別人代表？": "What does envy mean?",
+      "我比較差": "I am worse",
+      "我看見想成為的方向": "I see a direction I want to grow toward",
+      "別人比較幸運": "Others are luckier",
+      "我應該放棄": "I should give up",
+      "學習OS": "Learning OS",
+      "學習不是看過，是輸入、理解、輸出、回饋、修正、更新。": "Learning is not just seeing; it is input, understanding, output, feedback, correction, and updating.",
+      "今天閱讀": "Read today",
+      "今天輸出": "Output today",
+      "今天教別人": "Teach someone today",
+      "今天反思": "Reflect today",
+      "社群OS": "Community OS",
+      "成長不只是孤單硬撐，而是把進步分享給同伴。": "Growth is not lonely endurance; it is sharing progress with peers.",
+      "今天進步什麼？": "What did I improve today?",
+      "今天學到什麼？": "What did I learn today?",
+      "今天感謝什麼？": "What am I grateful for today?",
+      "今天幫助誰？": "Who did I help today?",
+      "英雄旅程OS": "Hero Journey OS",
+      "每天升級一點，從生存者走向建模大師。": "Upgrade a little every day, from survivor to master modeler.",
+      "成長動機": "Growth Motivation",
+      "人生OS": "Life Operating System",
+      "把未來、身份、成就、成長、社群與建模整合成內在驅動。": "Integrate future, identity, achievement, growth, community, and modeling into inner drive.",
+      "終身成長力": "Lifelong Growth Power",
+      "人生公式": "Life Formula",
+      "今天的未來問題": "Today's Future Question",
+      "未來故事": "Future Story",
+      "身份宣言": "Identity Statement",
+      "今日任務": "Today's Tasks",
+      "每日檢查": "Daily Check",
+      "能力生成": "Ability Generated",
+      "每天升級": "Level up every day",
+      "APP採用": "App Design Rules",
+      "成長驅動": "Growth Driven",
+      "輸入": "Input",
+      "理解": "Understand",
+      "輸出": "Output",
+      "回饋": "Feedback",
+      "修正": "Correct",
+      "更新": "Update",
+      "北醫醫學系": "TMU Medicine",
+      "住台北": "Live in Taipei",
+      "當醫師": "Become a doctor",
+      "幫助病人": "Help patients",
+      "財務自由": "Financial freedom",
+      "能力生成：未來感": "Ability generated: future vision",
+      "英文樹": "English Tree",
+      "閱讀樹": "Reading Tree",
+      "運動樹": "Exercise Tree",
+      "AI樹": "AI Tree",
+      "20字": "20 words",
+      "100字": "100 words",
+      "500字": "500 words",
+      "1000字": "1,000 words",
+      "3000字": "3,000 words",
+      "1本": "1 book",
+      "5本": "5 books",
+      "20本": "20 books",
+      "100本": "100 books",
+      "5分鐘": "5 minutes",
+      "20分鐘": "20 minutes",
+      "連續7天": "7 days in a row",
+      "連續30天": "30 days in a row",
+      "會提問": "Can ask questions",
+      "會整理": "Can organize",
+      "會做作品": "Can make projects",
+      "會教別人": "Can teach others",
+      "未來感 × 成就感 × 身份感 × 成長感 × 社群感 × 建模感": "Future vision x achievement x identity x growth x community x modeling",
+      "自主學習力": "Self-directed learning",
+      "延遲滿足力": "Delayed gratification",
+      "內在驅動力": "Inner drive",
+      "終身成長力": "Lifelong growth",
+      "這不是讀書APP。這是一個把手機多巴胺，重新導向成長多巴胺的大腦作業系統。": "This is not a study app. It is a brain operating system that redirects phone dopamine toward growth dopamine.",
+      "✓ 選項式　✓ 離線版　✓ 不需登入　✓ 不需AI　✓ 不需網路　✓ GitHub Pages可運作": "Choice-based, offline, no login, no AI, no internet, works on GitHub Pages.",
+      "生存者": "Survivor",
+      "學習者": "Learner",
+      "持續者": "Consistent Builder",
+      "自律者": "Self-Disciplined One",
+      "建模者": "Model Builder",
+      "預測者": "Predictor",
+      "創造者": "Creator",
+      "影響者": "Influencer"
+    };
+
+    function tr(text) {
+      return I18N[text] || text;
+    }
+
+    function esc(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[ch]));
+    }
+
+    function bi(text, english = tr(text)) {
+      return `<span class="bi"><span>${esc(text)}</span><small>${esc(english)}</small></span>`;
+    }
+
+    function speakChip(zh, en = tr(zh)) {
+      return `<span class="speak-chip" role="button" tabindex="0" title="發音 Pronounce" data-zh="${esc(zh)}" data-en="${esc(en)}">音</span>`;
+    }
+
+    function speakText(zh, en) {
+      if (!("speechSynthesis" in window)) {
+        alert("此瀏覽器不支援發音功能。Speech is not supported in this browser.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const enUtter = new SpeechSynthesisUtterance(en || zh);
+      enUtter.lang = "en-US";
+      enUtter.rate = 0.92;
+      window.speechSynthesis.speak(enUtter);
+    }
+
+    const quotes = [
+      ["未來不是等來的，是每天建出來的。","The future is not waited for; it is built every day.","未來感"],
+      ["你今天的小選擇，正在投票給未來的自己。","Your small choices today are votes for your future self.","未來感"],
+      ["看見未來的人，比被催促的人更有力量。","A student who sees the future has more power than one who is only pushed.","未來感"],
+      ["夢想不是幻想，是大腦的方向盤。","A dream is not fantasy; it is the steering wheel of the brain.","未來感"],
+      ["當未來變清楚，今天就不再空轉。","When the future becomes clear, today stops spinning in circles.","未來感"],
+      ["先想像25歲，再決定今天怎麼過。","Imagine yourself at 25, then decide how to live today.","未來感"],
+      ["你不是沒有動力，你只是還沒看見值得奔跑的畫面。","You are not lacking motivation; you have not yet seen a future worth running toward.","未來感"],
+      ["未來感會把忍耐變成投資。","Future vision turns patience into investment.","未來感"],
+      ["一個清楚的明天，可以拯救混亂的今天。","A clear tomorrow can rescue a messy today.","未來感"],
+      ["把人生放大，手機就會變小。","Enlarge your life, and the phone becomes smaller.","未來感"],
+      ["身份先升級，行為才會跟著升級。","Upgrade your identity first, and behavior will follow.","身份感"],
+      ["不要只說我要讀書，說我是會成長的人。","Do not only say I need to study; say I am a person who grows.","身份感"],
+      ["你重複做什麼，就慢慢成為什麼。","What you repeat is what you become.","身份感"],
+      ["真正的自律，是記得自己想成為誰。","Real discipline is remembering who you want to become.","身份感"],
+      ["身份感不是自我催眠，是行為的導航。","Identity is not self-hypnosis; it is navigation for behavior.","身份感"],
+      ["我不是被分數定義，我是被下一步定義。","I am not defined by my score; I am defined by my next step.","身份感"],
+      ["先扮演更好的自己，久了就會長成那個人。","Act as your better self first; over time you grow into that person.","身份感"],
+      ["你不是普通學生，你是正在建造系統的人。","You are not an ordinary student; you are someone building a system.","身份感"],
+      ["身份越清楚，誘惑越容易被看穿。","The clearer your identity, the easier it is to see through temptation.","身份感"],
+      ["每天進步1%，就是身份的複利。","Improving one percent a day is compound interest for identity.","身份感"],
+      ["成就感來自完成，不是來自想很多。","Achievement comes from finishing, not from overthinking.","成就感"],
+      ["一分很小，但每天一分會改變人生。","One point is small, but one point every day changes a life.","成就感"],
+      ["完成一件小事，就是對大腦說我做得到。","Finishing one small thing tells your brain: I can do this.","成就感"],
+      ["不要等有信心才開始，開始後信心才會來。","Do not wait for confidence to begin; confidence comes after beginning.","成就感"],
+      ["成就值不是數字，是自我信任的存款。","Achievement points are not numbers; they are deposits of self-trust.","成就感"],
+      ["任務越小，啟動越快。","The smaller the task, the faster the start.","成就感"],
+      ["今天完成，比完美計畫更有力量。","Completing today is stronger than planning perfectly.","成就感"],
+      ["把壓力拆成任務，把任務做成分數。","Turn pressure into tasks, and tasks into points.","成就感"],
+      ["成功不是突然爆發，是完成的累積。","Success is not a sudden explosion; it is accumulated completion.","成就感"],
+      ["每個勾選，都是新的大腦證據。","Every check mark is new evidence for the brain.","成就感"],
+      ["成長不是感覺，是可累積的證據。","Growth is not a feeling; it is accumulative evidence.","成長感"],
+      ["今天的20個單字，是3000字的第一塊磚。","Today's 20 words are the first brick of 3,000 words.","成長感"],
+      ["樹不是一天長大，人也不是一天變強。","A tree does not grow in a day, and neither does a person.","成長感"],
+      ["慢慢來，不等於沒有前進。","Going slowly does not mean you are not moving forward.","成長感"],
+      ["看見階段，就比較不會討厭過程。","When you see the stages, you dislike the process less.","成長感"],
+      ["每一次練習，都在長出新的枝葉。","Every practice grows new branches.","成長感"],
+      ["真正的成長，是回頭看才嚇一跳。","Real growth surprises you when you look back.","成長感"],
+      ["不要跟別人的果實比，要照顧自己的根。","Do not compare your fruit with others; take care of your roots.","成長感"],
+      ["成長樹需要陽光，也需要重複。","A growth tree needs sunlight, and it also needs repetition.","成長感"],
+      ["累積會讓普通日子變成轉捩點。","Accumulation turns ordinary days into turning points.","成長感"],
+      ["專注力不是天生，是訓練出來的肌肉。","Focus is not born; it is a trained muscle.","專注力"],
+      ["五分鐘專注，是奪回大腦主權的開始。","Five minutes of focus is the beginning of reclaiming your brain.","專注力"],
+      ["手機搶注意力，你可以把注意力拿回來。","The phone steals attention; you can take it back.","專注力"],
+      ["專注不是痛苦，是把能量放到真正重要的地方。","Focus is not pain; it is placing energy where it truly matters.","專注力"],
+      ["能專注的人，會比只會滑的人更自由。","A focused person is freer than a person who only scrolls.","專注力"],
+      ["每次坐下來，就是在訓練大腦聽你的。","Every time you sit down, you train your brain to listen to you.","專注力"],
+      ["分心不是失敗，回來才是能力。","Distraction is not failure; returning is the skill.","專注力"],
+      ["深度一小段，勝過滑動一整晚。","A short period of depth beats a whole night of scrolling.","專注力"],
+      ["專注力會把時間變厚。","Focus makes time thicker.","專注力"],
+      ["你控制注意力，就開始控制人生。","When you control attention, you begin to control life.","專注力"],
+      ["英文力不是背完，是每天再靠近一點。","English ability is not finishing memorization; it is getting closer every day.","英文力"],
+      ["單字不是壓力，是打開世界的鑰匙。","Words are not pressure; they are keys to the world.","英文力"],
+      ["每多懂一句英文，就多一條未來路線。","Every English sentence you understand adds a future path.","英文力"],
+      ["不要怕開口，語言是用出來的。","Do not fear speaking; language is built by using it.","英文力"],
+      ["英文不是科目，是連接世界的工具。","English is not just a subject; it is a tool for connecting with the world.","英文力"],
+      ["20字一天，會變成看得懂世界的能力。","Twenty words a day becomes the ability to read the world.","英文力"],
+      ["錯的英文，也是通往正確英文的路。","Wrong English is still a road toward correct English.","英文力"],
+      ["讀懂一段，就贏回一點信心。","Understanding one paragraph wins back a little confidence.","英文力"],
+      ["英文力會讓未來選項變多。","English ability creates more future options.","英文力"],
+      ["今天背的字，明天可能變成機會。","The word you learn today may become an opportunity tomorrow.","英文力"],
+      ["學習是輸入、理解、輸出、回饋、修正、更新。","Learning is input, understanding, output, feedback, correction, and update.","學習力"],
+      ["看懂不算結束，能說出來才開始內化。","Understanding is not the end; explaining begins internalization.","學習力"],
+      ["學習不是塞資料，是更新模型。","Learning is not stuffing data; it is updating models.","學習力"],
+      ["會問問題的人，會走得更遠。","Those who ask questions go farther.","學習力"],
+      ["輸出會暴露漏洞，也會創造進步。","Output reveals gaps and creates improvement.","學習力"],
+      ["教別人一次，等於幫自己整理一次。","Teaching others once helps you organize yourself once.","學習力"],
+      ["反思讓經驗變成智慧。","Reflection turns experience into wisdom.","學習力"],
+      ["學習力強的人，不怕重來。","Strong learners are not afraid to restart.","學習力"],
+      ["不會不是終點，是需要新方法的訊號。","Not knowing is not the end; it is a signal for a new method.","學習力"],
+      ["把錯題當資料，你就不會被錯題打敗。","Treat mistakes as data, and mistakes cannot defeat you.","學習力"],
+      ["建模力，就是把事情看成可調整的系統。","Modeling ability is seeing things as adjustable systems.","建模力"],
+      ["考不好不是我不好，是策略需要更新。","A bad score does not mean I am bad; it means the strategy needs updating.","建模力"],
+      ["焦慮不是敵人，是大腦在預測不確定。","Anxiety is not an enemy; it is the brain predicting uncertainty.","建模力"],
+      ["情緒是訊號，不是命令。","Emotion is a signal, not a command.","建模力"],
+      ["問題越能被描述，就越能被解決。","The more clearly a problem is described, the more solvable it becomes.","建模力"],
+      ["把失敗翻譯成模型，人生就開始升級。","Translate failure into a model, and life begins to upgrade.","建模力"],
+      ["高手不是沒問題，是會拆問題。","Experts do not have no problems; they know how to break problems down.","建模力"],
+      ["策略失效，可以換策略；身份不要一起丟掉。","If a strategy fails, change the strategy; do not throw away your identity.","建模力"],
+      ["建模讓你從被情緒控制，變成理解情緒。","Modeling moves you from being controlled by emotions to understanding them.","建模力"],
+      ["會建模的人，會把困難變成地圖。","People who model turn difficulty into a map.","建模力"],
+      ["真正的社群，是一起變好。","A real community is people becoming better together.","社群感"],
+      ["分享進步，會讓進步更真實。","Sharing progress makes progress more real.","社群感"],
+      ["幫助別人，也是提醒自己有能力。","Helping others reminds you that you have ability.","社群感"],
+      ["感謝會把注意力從缺少轉向擁有。","Gratitude turns attention from lack to possession.","社群感"],
+      ["一個人可以開始，一群人可以走更久。","One person can start; a group can go longer.","社群感"],
+      ["好的同伴會讓努力變得正常。","Good peers make effort feel normal.","社群感"],
+      ["今天學到什麼，說出來就會更清楚。","Say what you learned today, and it becomes clearer.","社群感"],
+      ["社群感讓成長不再孤單。","Community makes growth less lonely.","社群感"],
+      ["把掌聲給別人，也是在訓練豐盛心態。","Applauding others trains an abundance mindset.","社群感"],
+      ["一起升級，比一起滑手機更有記憶點。","Upgrading together is more memorable than scrolling together.","社群感"],
+      ["自律不是壓抑，是選擇更大的快樂。","Discipline is not suppression; it is choosing a larger joy.","自主學習"],
+      ["延遲滿足，是把今天的衝動換成明天的自由。","Delayed gratification trades today's impulse for tomorrow's freedom.","自主學習"],
+      ["內在驅動力，是不用被罵也願意前進。","Inner drive means moving forward without being scolded.","自主學習"],
+      ["終身成長力，是把每個階段都變成升級材料。","Lifelong growth turns every stage into upgrade material.","自主學習"],
+      ["手機可以是工具，不必是主人。","A phone can be a tool; it does not need to be the master.","自主學習"],
+      ["你不是要戒掉快樂，你是要換成更高級的快樂。","You are not quitting joy; you are upgrading to a higher joy.","自主學習"],
+      ["把多巴胺導向成長，人生會開始有方向。","Guide dopamine toward growth, and life begins to have direction.","自主學習"],
+      ["每天更新一點，大腦就會相信新版本的你。","Update a little every day, and your brain will believe in the new version of you.","自主學習"],
+      ["你可以不用完美，但不能停止更新。","You do not need to be perfect, but you cannot stop updating.","自主學習"],
+      ["這不是讀書APP，這是你的大腦作業系統。","This is not a study app; this is your brain operating system.","自主學習"]
+    ];
+
+    let current = "home";
+
+    function save() {
+      localStorage.setItem("growth-os-state", JSON.stringify(state));
+    }
+
+    function key(id, label) {
+      return `${id}:${label}`;
+    }
+
+    function allDoneKeys() {
+      return Object.keys(state.done).filter(k => state.done[k]);
+    }
+
+    function points() {
+      return allDoneKeys().length;
+    }
+
+    function abilityCount() {
+      const set = new Set();
+      allDoneKeys().forEach(k => {
+        const id = k.split(":")[0];
+        const mod = modules.find(m => m.id === id);
+        if (mod) set.add(mod.ability);
+      });
+      return set.size;
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("nav");
+      nav.innerHTML = modules.map(m => `
+        <button type="button" class="${m.id === current ? "active" : ""}" data-id="${m.id}">
+          <span class="glyph" style="background:${m.color}">${m.icon}</span>
+          ${bi(m.title, m.en)}
+          <small>${esc(m.ability)}<br>${esc(tr(m.ability))}</small>
+        </button>
+      `).join("");
+      nav.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+        current = btn.dataset.id;
+        render();
+      }));
+    }
+
+    function renderStats() {
+      const p = points();
+      document.getElementById("points").textContent = p;
+      document.getElementById("doneCount").textContent = p;
+      document.getElementById("abilityCount").textContent = abilityCount();
+      const lv = Math.min(9, Math.floor(p / 5));
+      const next = lv === 9 ? 0 : ((lv + 1) * 5 - p);
+      document.getElementById("levelTag").textContent = `Lv${lv + 1}`;
+      document.getElementById("levelName").innerHTML = `${esc(levels[lv])}<br><small>${esc(levelEn[lv])}</small>`;
+      document.getElementById("levelNeed").innerHTML = lv === 9 ? "已達最高等級<br>Highest level reached" : `距下一級 ${next} 分<br>${next} points to next level`;
+      document.getElementById("levelBar").style.width = `${lv === 9 ? 100 : (p % 5) * 20}%`;
+    }
+
+    function choiceGrid(mod, labels) {
+      return `<div class="option-grid">${labels.map(label => {
+        const active = state.selected[mod.id] === label ? "active" : "";
+        return `<button type="button" class="choice ${active}" data-choice="${esc(label)}"><span class="box">${active ? "✓" : ""}</span>${bi(label)}${speakChip(label)}</button>`;
+      }).join("")}</div>`;
+    }
+
+    function taskGrid(mod, labels) {
+      return `<div class="option-grid">${labels.map(label => {
+        const done = state.done[key(mod.id, label)] ? "done" : "";
+        return `<button type="button" class="task ${done}" data-task="${esc(label)}"><span class="box">${done ? "✓" : ""}</span>${bi(label)}${speakChip(label)}</button>`;
+      }).join("")}</div>`;
+    }
+
+    function renderHome(mod) {
+      return `
+        <div>
+          <h4 class="section-title">${bi("今天你想升級什麼？")}</h4>
+          <div class="home-grid">${mod.choices.map(label => {
+            const active = state.selected.home === label ? "active" : "";
+            return `<button type="button" class="choice ${active}" data-choice="${esc(label)}"><span class="box">${active ? "✓" : ""}</span>${bi(label)}${speakChip(label)}</button>`;
+          }).join("")}</div>
+        </div>
+        <div class="story">
+          <b>${esc("人生公式")}</b><br><small>${esc(tr("人生公式"))}</small><br>
+          ${bi("未來感 × 成就感 × 身份感 × 成長感 × 社群感 × 建模感")}<br>
+          ${bi("自主學習力")} → ${bi("延遲滿足力")} → ${bi("內在驅動力")} → ${bi("終身成長力")}
+          ${speakChip("未來感 × 成就感 × 身份感 × 成長感 × 社群感 × 建模感", tr("未來感 × 成就感 × 身份感 × 成長感 × 社群感 × 建模感"))}
+        </div>`;
+    }
+
+    function renderFuture(mod) {
+      const selected = state.selected.future || mod.choices[0];
+      const stories = {
+        "25歲想過什麼生活？": "25歲的我：能照顧自己、幫助家人、有清楚專業，生活不是被手機推著走，而是被目標帶著走。",
+        "想住哪裡？": "住台北、台中、高雄，或國外城市。重點不是地點，而是我有能力選擇自己的生活。",
+        "想開什麼車？": "車不是炫耀，是自由移動的象徵。我先培養能力，再擁有選擇。",
+        "想成為什麼人？": "我想成為讓別人安心、讓自己尊重、能持續創造價值的人。",
+        "想照顧誰？": "我想照顧家人、朋友，也照顧未來那個努力過的自己。",
+        "想擁有什麼能力？": "英文力、學習力、AI力、溝通力、專注力，讓我能走到更大的世界。",
+        "想去哪個國家？": "日本、韓國、美國、英國、澳洲都可以。語言和能力會讓地圖變大。",
+        "想讀什麼科系？": "醫學、資訊、商管、教育、設計、心理。科系是入口，能力是長期資產。"
+      };
+      const storyEn = {
+        "25歲想過什麼生活？": "At 25, I can take care of myself, help my family, and have a clear profession. Life is not pushed by my phone; it is guided by my goals.",
+        "想住哪裡？": "Taipei, Taichung, Kaohsiung, or a city abroad. The key is not the place, but having the ability to choose my life.",
+        "想開什麼車？": "A car is not for showing off. It is a symbol of free movement. I build ability first, then I gain choices.",
+        "想成為什麼人？": "I want to become someone who gives others peace, respects myself, and continues creating value.",
+        "想照顧誰？": "I want to take care of my family, my friends, and the future self who worked hard.",
+        "想擁有什麼能力？": "English, learning ability, AI ability, communication, and focus can help me reach a bigger world.",
+        "想去哪個國家？": "Japan, Korea, the United States, the United Kingdom, or Australia. Language and ability make the map bigger.",
+        "想讀什麼科系？": "Medicine, computer science, business, education, design, or psychology. A major is an entrance; ability is a long-term asset."
+      };
+      return `
+        <div>
+          <h4 class="section-title">${bi("今天的未來問題")}</h4>
+          ${choiceGrid(mod, mod.choices)}
+        </div>
+        <div class="story"><b>${esc("未來故事")}</b><br><small>${esc(tr("未來故事"))}</small><br>${bi(stories[selected], storyEn[selected])}${speakChip(stories[selected], storyEn[selected])}</div>
+        <div class="flow">
+          ${["北醫醫學系","住台北","當醫師","幫助病人","財務自由","能力生成：未來感"].map(x => `<div class="step">${bi(x)}${speakChip(x)}</div>`).join("")}
+        </div>`;
+    }
+
+    function renderIdentity(mod) {
+      const selected = state.selected.identity || "醫學生";
+      return `
+        <div>
+          <h4 class="section-title">${bi("你想成為哪種人？", "What kind of person do you want to become?")}</h4>
+          ${choiceGrid(mod, mod.choices)}
+        </div>
+        <div class="identity-declare">
+          <span>${bi("身份宣言")}</span>
+          <strong>我是每天進步1%的${selected}<br><small>I am a ${esc(tr(selected))} who improves 1% every day.</small></strong>
+          ${speakChip(`我是每天進步1%的${selected}`, `I am a ${tr(selected)} who improves one percent every day.`)}
+        </div>`;
+    }
+
+    function renderTree() {
+      const trees = [
+        ["英文樹", ["20字","100字","500字","1000字","3000字"]],
+        ["閱讀樹", ["1本","5本","20本","100本"]],
+        ["運動樹", ["5分鐘","20分鐘","連續7天","連續30天"]],
+        ["AI樹", ["會提問","會整理","會做作品","會教別人"]]
+      ];
+      return `<div class="tree">${trees.map(([title, rungs]) => `
+        <div class="ladder">
+          <h4>${bi(title)}${speakChip(title)}</h4>
+          <div class="rungs">${rungs.map(r => {
+            const done = state.done[key("tree", `${title}-${r}`)] ? "complete" : "";
+            return `<button type="button" class="rung ${done}" data-rung="${esc(`${title}-${r}`)}">${bi(r)}${speakChip(r)}<span>${done ? "✓" : "+"}</span></button>`;
+          }).join("")}</div>
+        </div>`).join("")}</div>`;
+    }
+
+    function renderScenario(mod) {
+      return `<div class="tree">${mod.scenarios.map((s, index) => `
+        <div class="scenario">
+          <h4>${bi(s.q)}${speakChip(s.q)}</h4>
+          <div class="option-grid">${s.options.map(opt => {
+            const selected = state.scenario[index] === opt ? "selected" : "";
+            return `<button type="button" class="answer-choice ${selected}" data-scenario="${index}" data-answer="${esc(opt)}"><span class="box">${selected ? "✓" : ""}</span>${bi(opt)}${speakChip(opt)}</button>`;
+          }).join("")}</div>
+          <div class="scenario-result">${state.scenario[index] ? (state.scenario[index] === s.answer ? `✓ 答案 Answer：${bi(s.answer)}${speakChip(s.answer)}` : `建模提醒 Modeling reminder：答案是 The answer is「${bi(s.answer)}」${speakChip(s.answer)}`) : ""}</div>
+        </div>`).join("")}</div>`;
+    }
+
+    function renderLearning(mod) {
+      return `
+        <div class="flow">${["輸入","理解","輸出","回饋","修正","更新"].map(x => `<div class="step">${bi(x)}${speakChip(x)}</div>`).join("")}</div>
+        <div>
+          <h4 class="section-title">${bi("每日檢查")}</h4>
+          ${taskGrid(mod, mod.tasks)}
+        </div>`;
+    }
+
+    function renderHero() {
+      return `<div class="tree">${levels.map((name, idx) => `
+        <div class="rung ${Math.floor(points()/5) >= idx ? "complete" : ""}">
+          ${bi(`Lv${idx + 1} ${name}`, `Level ${idx + 1} ${levelEn[idx]}`)}${speakChip(name, levelEn[idx])}<span>${Math.floor(points()/5) >= idx ? "✓" : ""}</span>
+        </div>`).join("")}</div>
+        <div class="story"><b>${esc("每天升級")}</b><br><small>${esc(tr("每天升級"))}</small><br>${bi("你的等級不是拿來比較別人，而是提醒自己：我正在前進。", "Your level is not for comparing with others. It reminds you: I am moving forward.")}${speakChip("你的等級不是拿來比較別人，而是提醒自己：我正在前進。", "Your level is not for comparing with others. It reminds you: I am moving forward.")}</div>`;
+    }
+
+    function renderLife() {
+      return `
+        <div class="life-formula">
+          ${["未來感 × 成就感 × 身份感 × 成長感 × 社群感 × 建模感","自主學習力","延遲滿足力","內在驅動力","終身成長力"].map(x => `<div class="formula-node">${bi(x)}${speakChip(x)}</div>`).join("")}
+        </div>
+        <div class="final-line">${bi("這不是讀書APP。這是一個把手機多巴胺，重新導向成長多巴胺的大腦作業系統。")}${speakChip("這不是讀書APP。這是一個把手機多巴胺，重新導向成長多巴胺的大腦作業系統。")}</div>
+        <div class="story"><b>${esc("APP採用")}</b><br><small>${esc(tr("APP採用"))}</small><br>${bi("✓ 選項式　✓ 離線版　✓ 不需登入　✓ 不需AI　✓ 不需網路　✓ GitHub Pages可運作")}${speakChip("✓ 選項式　✓ 離線版　✓ 不需登入　✓ 不需AI　✓ 不需網路　✓ GitHub Pages可運作")}</div>`;
+    }
+
+    function renderModule() {
+      const mod = modules.find(m => m.id === current);
+      const titleText = mod.id === "home" ? "今天你想升級什麼？" : mod.title;
+      document.getElementById("screenTitle").innerHTML = `${esc(titleText)}<br><small>${esc(mod.id === "home" ? tr(titleText) : mod.en)}</small>`;
+      document.getElementById("screenSubtitle").innerHTML = `${esc(mod.subtitle)}<br><small>${esc(tr(mod.subtitle))}</small> ${speakChip(mod.subtitle)}`;
+      let body = "";
+      if (mod.type === "home") body = renderHome(mod);
+      if (mod.type === "future") body = renderFuture(mod);
+      if (mod.type === "identity") body = renderIdentity(mod);
+      if (mod.type === "tasks") body = `<div><h4 class="section-title">${bi("今日任務")}</h4>${taskGrid(mod, mod.tasks)}</div><div class="story"><b>${esc("能力生成")}</b><br><small>${esc(tr("能力生成"))}</small><br>${bi(mod.ability)}${speakChip(mod.ability)}</div>`;
+      if (mod.type === "tree") body = renderTree();
+      if (mod.type === "scenario") body = renderScenario(mod);
+      if (mod.type === "learning") body = renderLearning(mod);
+      if (mod.type === "hero") body = renderHero();
+      if (mod.type === "life") body = renderLife();
+      document.getElementById("modulePanel").innerHTML = `
+        <div class="module-head">
+          <div class="module-title">
+            <h3>${esc(mod.title)} <span class="subtitle">${esc(mod.en)}</span> ${speakChip(mod.title, mod.en)}</h3>
+            <p>能力生成：${esc(mod.ability)}<br><small>Ability generated: ${esc(tr(mod.ability))}</small></p>
+          </div>
+          <span class="tag">${mod.id === "home" ? "成長驅動<br>Growth Driven" : "OS Module"}</span>
+        </div>
+        <div class="module-body">${body}</div>`;
+    }
+
+    function bindModule() {
+      document.querySelectorAll("[data-choice]").forEach(btn => btn.addEventListener("click", () => {
+        state.selected[current] = btn.dataset.choice;
+        save();
+        render();
+      }));
+      document.querySelectorAll("[data-task]").forEach(btn => btn.addEventListener("click", () => {
+        const k = key(current, btn.dataset.task);
+        state.done[k] = !state.done[k];
+        save();
+        render();
+      }));
+      document.querySelectorAll("[data-rung]").forEach(btn => btn.addEventListener("click", () => {
+        const k = key("tree", btn.dataset.rung);
+        state.done[k] = !state.done[k];
+        save();
+        render();
+      }));
+      document.querySelectorAll("[data-scenario]").forEach(btn => btn.addEventListener("click", () => {
+        const idx = btn.dataset.scenario;
+        state.scenario[idx] = btn.dataset.answer;
+        const mod = modules.find(m => m.id === "model");
+        const sc = mod.scenarios[idx];
+        if (sc.answer === btn.dataset.answer) state.done[key("model", sc.q)] = true;
+        save();
+        render();
+      }));
+    }
+
+    function renderQuotes(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const list = quotes
+        .map((item, i) => ({ item, i }))
+        .filter(({ item }) => !q || item.join(" ").toLowerCase().includes(q))
+        .slice(0, 100);
+      document.getElementById("quoteList").innerHTML = list.map(({ item, i }) => `
+        <article class="quote">
+          <b>${String(i + 1).padStart(2, "0")}. ${item[0]}</b>
+          <span>${item[1]}</span>
+          <small>${item[2]} / ${tr(item[2])}</small>
+          ${speakChip(item[0], item[1])}
+        </article>`).join("");
+      bindSpeak();
+    }
+
+    function render() {
+      renderNav();
+      renderModule();
+      bindModule();
+      bindSpeak();
+      renderStats();
+      renderQuotes(document.getElementById("quoteSearch").value);
+    }
+
+    function bindSpeak() {
+      document.querySelectorAll("[data-zh]").forEach(btn => {
+        if (btn.dataset.bound === "1") return;
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", event => {
+          event.preventDefault();
+          event.stopPropagation();
+          speakText(btn.dataset.zh, btn.dataset.en);
+        });
+        btn.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            event.stopPropagation();
+            speakText(btn.dataset.zh, btn.dataset.en);
+          }
+        });
+      });
+    }
+
+    document.getElementById("quoteSearch").addEventListener("input", e => renderQuotes(e.target.value));
+    document.getElementById("randomQuote").addEventListener("click", () => {
+      const n = Math.floor(Math.random() * quotes.length) + 1;
+      document.getElementById("quoteSearch").value = String(n).padStart(2, "0");
+      renderQuotes(document.getElementById("quoteSearch").value);
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state.done = {};
+      state.scenario = {};
+      save();
+      render();
+    });
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const data = [
+        `高中生成長OS紀錄`,
+        `今日成就值：${points()}`,
+        `完成任務：${allDoneKeys().join("、") || "尚未完成"}`,
+        `選擇方向：${Object.entries(state.selected).map(([k,v]) => `${k}=${v}`).join("、") || "尚未選擇"}`
+      ].join("\\n");
+      navigator.clipboard?.writeText(data);
+      alert(data);
+    });
+
+    render();
+  </script>
+</body>
+</html>
